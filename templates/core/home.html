@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}EasyBuy - Shop Smart, Live Better{% endblock %}
+
+{% block content %}
+
+<!-- ══ HERO BANNER ══ -->
+<section class="hero-section">
+  <div class="hero-carousel" style="position:relative; height:380px;">
+    {% if banners %}
+      {% for banner in banners %}
+      <div class="hero-slide {% if forloop.first %}active{% endif %}" style="background:linear-gradient(135deg,#1e1b4b 0%,#5b21b6 60%,#7c3aed 100%);">
+        <div class="hero-slide-content" style="max-width:500px;color:white;">
+          <h2>{{ banner.title }}</h2>
+          {% if banner.subtitle %}<p>{{ banner.subtitle }}</p>{% endif %}
+          <a href="{{ banner.link|default:'#' }}" class="hero-btn"><i class="fas fa-shopping-bag"></i> Shop Now</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <!-- Default slides when no banners configured -->
+      <div class="hero-slide active" style="background:linear-gradient(135deg,#1e1b4b 0%,#5b21b6 60%,#7c3aed 100%);display:flex;align-items:center;padding:60px;">
+        <div style="color:white;">
+          <div style="background:rgba(255,255,255,0.2);display:inline-block;padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;margin-bottom:16px;"><i class="fas fa-bolt" style="color:#f59e0b"></i> Mega Sale — Up to 70% Off</div>
+          <h2 style="font-size:46px;font-weight:800;line-height:1.15;margin-bottom:14px;">Your Favourite<br>Brands at <span style="color:#f59e0b">EasyBuy</span></h2>
+          <p style="font-size:18px;opacity:0.85;margin-bottom:28px;">Shop the latest trends. Free delivery on orders ₹499+.</p>
+          <a href="{% url 'products:product_list' %}" class="hero-btn"><i class="fas fa-shopping-bag"></i> Explore Now</a>
+        </div>
+      </div>
+      <div class="hero-slide" style="background:linear-gradient(135deg,#831843 0%,#9d174d 50%,#ec4899 100%);display:flex;align-items:center;padding:60px;">
+        <div style="color:white;">
+          <div style="background:rgba(255,255,255,0.2);display:inline-block;padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;margin-bottom:16px;"><i class="fas fa-fire" style="color:#f59e0b"></i> Flash Deals Today</div>
+          <h2 style="font-size:46px;font-weight:800;line-height:1.15;margin-bottom:14px;">Today's<br>Best <span style="color:#fef08a">Deals</span></h2>
+          <p style="font-size:18px;opacity:0.85;margin-bottom:28px;">Limited time flash sales. Don't miss out!</p>
+          <a href="{% url 'products:product_list' %}" class="hero-btn"><i class="fas fa-bolt"></i> See Deals</a>
+        </div>
+      </div>
+      <div class="hero-slide" style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#10b981 100%);display:flex;align-items:center;padding:60px;">
+        <div style="color:white;">
+          <div style="background:rgba(255,255,255,0.2);display:inline-block;padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;margin-bottom:16px;"><i class="fas fa-truck" style="color:#fef08a"></i> Free Delivery</div>
+          <h2 style="font-size:46px;font-weight:800;line-height:1.15;margin-bottom:14px;">New Arrivals<br>Just <span style="color:#fef08a">Dropped</span></h2>
+          <p style="font-size:18px;opacity:0.85;margin-bottom:28px;">Fresh collection is here. Be the first to own it.</p>
+          <a href="{% url 'products:product_list' %}?sort=newest" class="hero-btn"><i class="fas fa-star"></i> Shop New</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Dots -->
+    <div class="hero-dots">
+      {% if banners %}
+        {% for banner in banners %}<button class="hero-dot {% if forloop.first %}active{% endif %}"></button>{% endfor %}
+      {% else %}
+        <button class="hero-dot active"></button>
+        <button class="hero-dot"></button>
+        <button class="hero-dot"></button>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ USP STRIP ══ -->
+<div style="background:white;border-bottom:1px solid #e5e7eb;">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-left:1px solid #e5e7eb;">
+      {% for item in usp_items %}{% endfor %}
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-right:1px solid #e5e7eb;">
+        <i class="fas fa-truck" style="font-size:24px;color:#7c3aed"></i>
+        <div><div style="font-weight:700;font-size:13px">Free Delivery</div><div style="font-size:12px;color:#6b7280">On orders ₹499+</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-right:1px solid #e5e7eb;">
+        <i class="fas fa-undo" style="font-size:24px;color:#7c3aed"></i>
+        <div><div style="font-weight:700;font-size:13px">Easy Returns</div><div style="font-size:12px;color:#6b7280">10-day return policy</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-right:1px solid #e5e7eb;">
+        <i class="fas fa-lock" style="font-size:24px;color:#7c3aed"></i>
+        <div><div style="font-weight:700;font-size:13px">Secure Payment</div><div style="font-size:12px;color:#6b7280">100% protected</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;border-right:1px solid #e5e7eb;">
+        <i class="fas fa-headset" style="font-size:24px;color:#7c3aed"></i>
+        <div><div style="font-weight:700;font-size:13px">24/7 Support</div><div style="font-size:12px;color:#6b7280">Always here for you</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CATEGORIES ══ -->
+{% if categories %}
+<section class="categories-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Shop by Category</h2>
+      <a href="{% url 'products:product_list' %}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="categories-grid">
+      {% for cat in categories %}
+      <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="category-card">
+        <div class="category-icon">
+          {% if cat.icon %}<i class="{{ cat.icon }}"></i>{% else %}<i class="fas fa-tag"></i>{% endif %}
+        </div>
+        <span class="category-name">{{ cat.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ FLASH SALE ══ -->
+{% if flash_sale %}
+<section class="flash-sale-section">
+  <div class="container">
+    <div class="flash-header">
+      <h2 class="flash-title"><i class="fas fa-bolt"></i> Flash Sale</h2>
+      <div class="flash-countdown">
+        <div class="countdown-item"><span id="fHours">08</span><small>Hrs</small></div>
+        <div class="countdown-item"><span id="fMins">45</span><small>Min</small></div>
+        <div class="countdown-item"><span id="fSecs">30</span><small>Sec</small></div>
+      </div>
+    </div>
+    <div class="h-scroll-wrapper">
+      <div class="h-scroll-inner">
+        {% for product in flash_sale %}{% include 'partials/product_card.html' %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ FEATURED PRODUCTS ══ -->
+{% if featured_products %}
+<section class="section-gap" style="background:white;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Featured Products</h2>
+      <a href="{% url 'products:product_list' %}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="products-grid">
+      {% for product in featured_products %}{% include 'partials/product_card.html' %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ TRENDING ══ -->
+{% if trending %}
+<section class="section-gap">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">🔥 Trending Now</h2>
+      <a href="{% url 'products:product_list' %}?sort=popular" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="h-scroll-wrapper">
+      <div class="h-scroll-inner">
+        {% for product in trending %}{% include 'partials/product_card.html' %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ NEW ARRIVALS ══ -->
+{% if new_arrivals %}
+<section class="section-gap" style="background:white;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">✨ New Arrivals</h2>
+      <a href="{% url 'products:product_list' %}?sort=newest" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="products-grid">
+      {% for product in new_arrivals %}{% include 'partials/product_card.html' %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ RECENTLY VIEWED ══ -->
+{% if recently_viewed %}
+<section class="section-gap">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Recently Viewed</h2>
+    </div>
+    <div class="h-scroll-wrapper">
+      <div class="h-scroll-inner">
+        {% for product in recently_viewed %}{% include 'partials/product_card.html' %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if not featured_products and not trending and not new_arrivals %}
+<!-- Empty state for fresh installation -->
+<section class="section-gap">
+  <div class="container">
+    <div class="empty-state">
+      <i class="fas fa-store"></i>
+      <h3>Welcome to EasyBuy!</h3>
+      <p>Start by adding products through the admin panel.</p>
+      <a href="/admin/" class="btn btn-primary btn-lg"><i class="fas fa-cog"></i> Go to Admin Panel</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Countdown Timer
+function startCountdown() {
+  let now = new Date();
+  let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 8, 45, 30);
+  function update() {
+    let diff = Math.max(0, (end - new Date()) / 1000);
+    let h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = Math.floor(diff % 60);
+    const fh = document.getElementById('fHours'), fm = document.getElementById('fMins'), fs = document.getElementById('fSecs');
+    if(fh) fh.textContent = String(h).padStart(2,'0');
+    if(fm) fm.textContent = String(m).padStart(2,'0');
+    if(fs) fs.textContent = String(s).padStart(2,'0');
+    if(diff > 0) setTimeout(update, 1000);
+  }
+  update();
+}
+startCountdown();
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EasyBuy - Shop Smart, Live Better{% endblock %}</title>
+  <meta name="description" content="{% block description %}EasyBuy - Your one-stop online shopping destination{% endblock %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- TOP ANNOUNCEMENT BAR -->
+<div class="announcement-bar">
+  <span><i class="fas fa-bolt"></i> Free delivery on orders above ₹499 | Use code <strong>EASYBUY10</strong> for 10% off</span>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-container">
+    <!-- Logo -->
+    <a href="{% url 'core:home' %}" class="navbar-logo">
+      <span class="logo-icon"><i class="fas fa-shopping-bag"></i></span>
+      <span class="logo-text">Easy<span>Buy</span></span>
+    </a>
+
+    <!-- Search Bar -->
+    <div class="navbar-search">
+      <form action="{% url 'products:search' %}" method="GET" class="search-form">
+        <div class="search-wrapper">
+          <input type="text" name="q" id="searchInput" placeholder="Search for products, brands and more..." 
+                 value="{{ request.GET.q }}" autocomplete="off">
+          <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </form>
+    </div>
+
+    <!-- Navbar Actions -->
+    <div class="navbar-actions">
+      {% if user.is_authenticated %}
+      <div class="nav-dropdown">
+        <button class="nav-btn"><i class="fas fa-user-circle"></i> <span>{{ user.first_name|default:user.username }}</span> <i class="fas fa-chevron-down fa-xs"></i></button>
+        <div class="dropdown-menu">
+          <a href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i> My Profile</a>
+          <a href="{% url 'orders:order_list' %}"><i class="fas fa-box"></i> My Orders</a>
+          <a href="{% url 'products:wishlist' %}"><i class="fas fa-heart"></i> Wishlist</a>
+          <hr>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="fas fa-cog"></i> Admin Panel</a>{% endif %}
+          <a href="{% url 'accounts:logout' %}" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="nav-btn">
+        <i class="fas fa-user"></i> <span>Login</span>
+      </a>
+      {% endif %}
+
+      <a href="{% url 'products:wishlist' %}" class="nav-btn nav-icon-btn {% if not user.is_authenticated %}disabled{% endif %}">
+        <i class="fas fa-heart"></i>
+      </a>
+
+      <a href="{% url 'cart:cart' %}" class="nav-btn nav-cart-btn">
+        <i class="fas fa-shopping-cart"></i>
+        {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+        <span>Cart</span>
+      </a>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- Category Nav -->
+  <div class="category-nav">
+    <div class="category-nav-inner">
+      <a href="{% url 'products:product_list' %}" class="cat-link">All Products</a>
+      {% for cat in nav_categories %}
+      <div class="cat-item">
+        <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="cat-link">
+          {% if cat.icon %}<i class="{{ cat.icon }}"></i>{% endif %} {{ cat.name }}
+        </a>
+        {% if cat.subcategories.exists %}
+        <div class="cat-dropdown">
+          {% for sub in cat.subcategories.all %}
+          <a href="{% url 'products:product_list' %}?category={{ cat.slug }}&subcategory={{ sub.slug }}">{{ sub.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <a href="{% url 'products:product_list' %}?flash_sale=true" class="cat-link flash-link"><i class="fas fa-bolt"></i> Flash Sale</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Sidebar -->
+<div class="mobile-sidebar" id="mobileSidebar">
+  <div class="mobile-sidebar-header">
+    <span>Menu</span>
+    <button onclick="closeSidebar()"><i class="fas fa-times"></i></button>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="mobile-user-info">
+    <i class="fas fa-user-circle fa-2x"></i>
+    <span>{{ user.first_name|default:user.username }}</span>
+  </div>
+  {% endif %}
+  <nav class="mobile-nav">
+    <a href="{% url 'core:home' %}"><i class="fas fa-home"></i> Home</a>
+    <a href="{% url 'products:product_list' %}"><i class="fas fa-th-large"></i> Products</a>
+    <a href="{% url 'cart:cart' %}"><i class="fas fa-shopping-cart"></i> Cart ({{ cart_count }})</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i> Profile</a>
+    <a href="{% url 'orders:order_list' %}"><i class="fas fa-box"></i> Orders</a>
+    <a href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    {% else %}
+    <a href="{% url 'accounts:login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+    <a href="{% url 'accounts:register' %}"><i class="fas fa-user-plus"></i> Register</a>
+    {% endif %}
+  </nav>
+</div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Messages -->
+{% if messages %}
+<div class="messages-container" id="messagesContainer">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">
+    <span>{{ message }}</span>
+    <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-container">
+      <div class="footer-col">
+        <div class="footer-logo">
+          <i class="fas fa-shopping-bag"></i> EasyBuy
+        </div>
+        <p>Your one-stop destination for all your shopping needs. Shop smart, live better.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="{% url 'core:home' %}">Home</a></li>
+          <li><a href="{% url 'products:product_list' %}">All Products</a></li>
+          <li><a href="{% url 'products:search' %}">Search</a></li>
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'orders:order_list' %}">My Orders</a></li>
+          <li><a href="{% url 'products:wishlist' %}">Wishlist</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Customer Service</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Returns & Refunds</a></li>
+          <li><a href="#">Track Order</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Trust & Safety</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Secure Payments</a></li>
+        </ul>
+        <div class="payment-icons">
+          <span><i class="fas fa-lock"></i> Secure</span>
+          <span><i class="fas fa-shield-alt"></i> Protected</span>
+          <span><i class="fas fa-undo"></i> Easy Returns</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 EasyBuy. All rights reserved. | Made with <i class="fas fa-heart" style="color:#e74c3c"></i> in India</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
