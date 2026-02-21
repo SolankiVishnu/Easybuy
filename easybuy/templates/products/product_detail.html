@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} - EasyBuy{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="{% url 'core:home' %}">Home</a><span class="breadcrumb-sep">/</span>
+    <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>{{ product.name|truncatechars:50 }}</span>
+  </div>
+</div>
+
+<div class="container section-gap">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;" class="product-detail-grid">
+
+    <!-- ── IMAGES ── -->
+    <div>
+      <div style="background:white;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;margin-bottom:12px;">
+        {% if product.primary_image %}
+        <img id="mainImage" src="{{ product.primary_image.image.url }}" alt="{{ product.name }}"
+             style="width:100%;aspect-ratio:1;object-fit:cover;transition:opacity 0.2s;">
+        {% else %}
+        <div style="width:100%;aspect-ratio:1;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:64px;"><i class="fas fa-image"></i></div>
+        {% endif %}
+      </div>
+      <!-- Thumbnails -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        {% for img in product.images.all %}
+        <img src="{{ img.image.url }}" alt="" class="thumb-img {% if img.is_primary %}active{% endif %}"
+             onclick="changeMainImage('{{ img.image.url }}', this)"
+             style="width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all 0.2s;">
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ── PRODUCT INFO ── -->
+    <div>
+      <div style="background:white;border-radius:16px;padding:28px;border:1px solid #e5e7eb;">
+        {% if product.brand %}<div style="color:#7c3aed;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">{{ product.brand }}</div>{% endif %}
+        <h1 style="font-size:24px;font-weight:700;line-height:1.3;margin-bottom:12px;">{{ product.name }}</h1>
+
+        <!-- Rating -->
+        {% if product.review_count > 0 %}
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="background:#7c3aed;color:white;padding:4px 12px;border-radius:6px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:4px;">
+            {{ product.avg_rating }} <i class="fas fa-star" style="font-size:12px;"></i>
+          </div>
+          <span style="color:#6b7280;font-size:14px;">{{ product.review_count }} Reviews</span>
+          <span style="color:#6b7280;font-size:14px;">|</span>
+          <span style="color:{% if product.is_in_stock %}#10b981{% else %}#ef4444{% endif %};font-weight:600;font-size:14px;">
+            {% if product.is_in_stock %}<i class="fas fa-check-circle"></i> In Stock{% else %}<i class="fas fa-times-circle"></i> Out of Stock{% endif %}
+          </span>
+        </div>
+        {% endif %}
+
+        <!-- Price -->
+        <div style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-radius:12px;padding:20px;margin-bottom:20px;">
+          <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:36px;font-weight:800;color:#1e1b4b;">₹{{ product.effective_price|floatformat:0 }}</span>
+            {% if product.discount_price %}
+            <span style="font-size:18px;text-decoration:line-through;color:#9ca3af;">₹{{ product.price|floatformat:0 }}</span>
+            <span style="background:#10b981;color:white;padding:4px 10px;border-radius:100px;font-size:13px;font-weight:700;">{{ product.discount_percentage }}% OFF</span>
+            {% endif %}
+          </div>
+          {% if product.price > 499 %}<div style="font-size:13px;color:#6b7280;margin-top:6px;"><i class="fas fa-truck" style="color:#7c3aed;"></i> Free delivery included</div>{% endif %}
+        </div>
+
+        <!-- Variants -->
+        {% if product.variants.exists %}
+        <div style="margin-bottom:20px;">
+          {% regroup product.variants.all by variant_type as variant_groups %}
+          {% for group in variant_groups %}
+          <div style="margin-bottom:12px;">
+            <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;">{{ group.grouper }}:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              {% for variant in group.list %}
+              <button onclick="selectVariant(this, {{ variant.id }})"
+                      style="padding:8px 16px;border-radius:8px;border:2px solid #e5e7eb;background:white;font-size:13px;font-weight:500;transition:all 0.2s;cursor:pointer;">
+                {{ variant.variant_value }}
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Quantity + Actions -->
+        {% if product.is_in_stock %}
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+          <div style="display:flex;align-items:center;border:2px solid #e5e7eb;border-radius:10px;overflow:hidden;">
+            <button onclick="changeQty(-1)" style="width:42px;height:42px;background:#f3f4f6;font-size:18px;font-weight:700;color:#374151;">−</button>
+            <span id="qty" style="width:48px;text-align:center;font-weight:700;font-size:16px;">1</span>
+            <button onclick="changeQty(1)" style="width:42px;height:42px;background:#f3f4f6;font-size:18px;font-weight:700;color:#374151;">+</button>
+          </div>
+          <span style="font-size:12px;color:#6b7280;">{{ product.stock }} left</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:16px;">
+          <button onclick="addToCart({{ product.id }}, parseInt(document.getElementById('qty').textContent), selectedVariant)"
+                  class="btn btn-primary btn-lg" style="flex:1;">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+          <a href="{% url 'cart:cart' %}" onclick="addToCart({{ product.id }}, 1)" class="btn btn-secondary btn-lg" style="flex:1;">
+            <i class="fas fa-bolt"></i> Buy Now
+          </a>
+        </div>
+        {% else %}
+        <button class="btn btn-lg btn-block" style="background:#e5e7eb;color:#6b7280;cursor:not-allowed;" disabled>
+          <i class="fas fa-times-circle"></i> Out of Stock
+        </button>
+        {% endif %}
+
+        <!-- Wishlist -->
+        <button onclick="toggleWishlist({{ product.id }}, this)"
+                class="btn btn-outline btn-block {% if in_wishlist %}active-wishlist{% endif %}"
+                style="margin-top:10px;{% if in_wishlist %}background:#7c3aed;color:white;{% endif %}">
+          <i class="{% if in_wishlist %}fas{% else %}far{% endif %} fa-heart"></i>
+          {% if in_wishlist %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}
+        </button>
+
+        <!-- Delivery Info -->
+        <div style="border-top:1px solid #e5e7eb;margin-top:20px;padding-top:16px;">
+          <div style="display:flex;gap:20px;font-size:13px;color:#6b7280;">
+            <span><i class="fas fa-shield-alt" style="color:#7c3aed;"></i> Secure Payment</span>
+            <span><i class="fas fa-undo" style="color:#7c3aed;"></i> 10-Day Returns</span>
+            <span><i class="fas fa-certificate" style="color:#7c3aed;"></i> 100% Genuine</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DESCRIPTION + REVIEWS ── -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:32px;" class="detail-lower-grid">
+
+    <!-- Tabs -->
+    <div>
+      <div style="background:white;border-radius:16px;border:1px solid #e5e7eb;overflow:hidden;">
+        <div style="display:flex;border-bottom:2px solid #e5e7eb;">
+          <button onclick="showTab('desc',this)" class="tab-btn active-tab" style="padding:14px 24px;font-weight:600;font-size:14px;border:none;background:white;border-bottom:3px solid #7c3aed;color:#7c3aed;cursor:pointer;">Description</button>
+          <button onclick="showTab('reviews',this)" class="tab-btn" style="padding:14px 24px;font-weight:600;font-size:14px;border:none;background:white;color:#6b7280;cursor:pointer;">Reviews ({{ product.review_count }})</button>
+        </div>
+        <div id="tab-desc" style="padding:24px;">
+          <p style="line-height:1.8;color:#374151;">{{ product.description|linebreaks }}</p>
+        </div>
+        <div id="tab-reviews" style="padding:24px;display:none;">
+          {% if reviews %}
+            {% for review in reviews %}
+            <div style="border-bottom:1px solid #f3f4f6;padding-bottom:20px;margin-bottom:20px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                <div style="width:40px;height:40px;background:#7c3aed;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">{{ review.user.first_name.0|default:review.user.username.0|upper }}</div>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">{{ review.user.get_full_name|default:review.user.username }}</div>
+                  <div style="font-size:12px;color:#6b7280;">{{ review.created_at|date:"M d, Y" }} {% if review.is_verified_purchase %}<span style="background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;">✓ Verified</span>{% endif %}</div>
+                </div>
+                <div style="margin-left:auto;background:#7c3aed;color:white;padding:3px 10px;border-radius:6px;font-size:13px;font-weight:700;">{{ review.rating }} ★</div>
+              </div>
+              <div style="font-weight:600;margin-bottom:4px;">{{ review.title }}</div>
+              <div style="color:#6b7280;font-size:14px;line-height:1.6;">{{ review.comment }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div style="text-align:center;padding:40px;color:#9ca3af;">
+            <i class="fas fa-star" style="font-size:40px;margin-bottom:12px;color:#e5e7eb;display:block;"></i>
+            <div>No reviews yet. Be the first to review!</div>
+          </div>
+          {% endif %}
+
+          {% if user.is_authenticated and not user_review %}
+          <div style="margin-top:24px;background:#f8f7ff;border-radius:12px;padding:24px;">
+            <h4 style="margin-bottom:16px;">Write a Review</h4>
+            <form method="POST" action="{% url 'products:add_review' product.id %}">
+              {% csrf_token %}
+              <div class="form-group">
+                <label class="form-label">Rating</label>
+                <input type="hidden" name="rating" id="ratingValue" value="5">
+                <div class="star-rating-input star-rating" style="font-size:28px;gap:4px;">
+                  {% for i in "12345" %}<span class="star {% if forloop.counter <= 5 %}active{% endif %}" style="cursor:pointer;color:#f59e0b;">★</span>{% endfor %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Review Title</label>
+                <input type="text" name="title" class="form-control" placeholder="Summarize your experience" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Your Review</label>
+                <textarea name="comment" class="form-control" rows="4" placeholder="Share your thoughts..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit Review</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating Summary -->
+    {% if product.review_count > 0 %}
+    <div style="background:white;border-radius:16px;border:1px solid #e5e7eb;padding:24px;height:fit-content;">
+      <h4 style="margin-bottom:16px;">Rating Summary</h4>
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:56px;font-weight:800;color:#1e1b4b;">{{ product.avg_rating }}</div>
+        <div style="color:#f59e0b;font-size:24px;margin:4px 0;">{% for i in "12345" %}{% if forloop.counter <= product.avg_rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <div style="font-size:13px;color:#6b7280;">{{ product.review_count }} ratings</div>
+      </div>
+      {% for stars, count in rating_dist.items %}
+      <div class="rating-bar-row">
+        <span class="rating-bar-label">{{ stars }}★</span>
+        <div class="rating-bar-track">
+          <div class="rating-bar-fill" style="width:{% if product.review_count %}{{ count|floatformat:0 }}{% else %}0{% endif %}%;"></div>
+        </div>
+        <span class="rating-bar-count">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── RELATED PRODUCTS ── -->
+  {% if related_products %}
+  <div style="margin-top:40px;">
+    <div class="section-header">
+      <h2 class="section-title">Related Products</h2>
+    </div>
+    <div class="products-grid">
+      {% for product in related_products %}{% include 'partials/product_card.html' %}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedVariant = null;
+let maxQty = {{ product.stock }};
+
+function changeQty(delta) {
+  const el = document.getElementById('qty');
+  let val = parseInt(el.textContent) + delta;
+  val = Math.max(1, Math.min(val, maxQty));
+  el.textContent = val;
+}
+
+function selectVariant(btn, variantId) {
+  document.querySelectorAll('[onclick^="selectVariant"]').forEach(b => b.style.borderColor = '#e5e7eb');
+  btn.style.borderColor = '#7c3aed';
+  btn.style.background = '#ede9fe';
+  selectedVariant = variantId;
+}
+
+function showTab(id, btn) {
+  document.getElementById('tab-desc').style.display = 'none';
+  document.getElementById('tab-reviews').style.display = 'none';
+  document.getElementById('tab-' + id).style.display = 'block';
+  document.querySelectorAll('.tab-btn').forEach(b => { b.style.borderBottom = '3px solid transparent'; b.style.color = '#6b7280'; });
+  btn.style.borderBottom = '3px solid #7c3aed';
+  btn.style.color = '#7c3aed';
+}
+
+// Star rating input
+const stars = document.querySelectorAll('.star-rating-input .star');
+stars.forEach((star, i) => {
+  star.addEventListener('click', () => {
+    document.getElementById('ratingValue').value = i + 1;
+    stars.forEach((s, j) => s.style.color = j <= i ? '#f59e0b' : '#e5e7eb');
+  });
+});
+
+// Active thumb styles
+document.querySelectorAll('.thumb-img').forEach(img => {
+  img.addEventListener('click', () => {
+    document.querySelectorAll('.thumb-img').forEach(t => t.style.borderColor = 'transparent');
+    img.style.borderColor = '#7c3aed';
+  });
+});
+</script>
+{% endblock %}

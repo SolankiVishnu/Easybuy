@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - EasyBuy{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ede9fe 0%,#f8f7ff 100%);padding:40px 20px;">
+  <div style="background:white;border-radius:20px;box-shadow:0 20px 60px rgba(124,58,237,0.15);width:100%;max-width:500px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#5b21b6,#7c3aed);padding:32px;text-align:center;color:white;">
+      <h1 style="font-size:26px;font-weight:800;margin-bottom:4px;"><i class="fas fa-shopping-bag"></i> Easy<span style="color:#f59e0b">Buy</span></h1>
+      <p style="opacity:0.8;font-size:14px;">Create your free account</p>
+    </div>
+    <div style="padding:36px;">
+      <form method="POST" action="{% url 'accounts:register' %}">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" class="form-control" placeholder="John" required value="{{ request.POST.first_name }}">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" class="form-control" placeholder="Doe" value="{{ request.POST.last_name }}">
+          </div>
+        </div>
+        <br>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-envelope" style="color:#7c3aed"></i> Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="you@example.com" required value="{{ request.POST.email }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-lock" style="color:#7c3aed"></i> Password</label>
+          <div style="position:relative;">
+            <input type="password" name="password" id="regPass" class="form-control" placeholder="Min 8 characters" required style="padding-right:44px;">
+            <button type="button" onclick="togglePassword('regPass',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;color:#6b7280;font-size:16px;"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="fas fa-lock" style="color:#7c3aed"></i> Confirm Password</label>
+          <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+        </div>
+        <div style="background:#ede9fe;border-radius:8px;padding:12px;font-size:13px;color:#5b21b6;margin-bottom:20px;">
+          <i class="fas fa-shield-alt"></i> By creating an account, you agree to our <a href="#" style="color:#7c3aed;font-weight:600;">Terms</a> and <a href="#" style="color:#7c3aed;font-weight:600;">Privacy Policy</a>.
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+      </form>
+      <div style="text-align:center;margin-top:20px;font-size:14px;color:#6b7280;">
+        Already have an account? <a href="{% url 'accounts:login' %}" style="color:#7c3aed;font-weight:600;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>function togglePassword(id,btn){const i=document.getElementById(id);const t=i.type==='text';i.type=t?'password':'text';btn.innerHTML=`<i class="fas fa-eye${t?'':'-slash'}"></i>`;}</script>
+{% endblock %}

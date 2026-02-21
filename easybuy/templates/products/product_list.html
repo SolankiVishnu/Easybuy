@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}{% if current_category %}{{ current_category.name }}{% else %}All Products{% endif %} - EasyBuy{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="{% url 'core:home' %}">Home</a><span class="breadcrumb-sep">/</span>
+    {% if current_category %}<span>{{ current_category.name }}</span>{% else %}<span>All Products</span>{% endif %}
+  </div>
+</div>
+
+<div class="container" style="padding-top:24px;padding-bottom:40px;">
+  <div style="display:grid;grid-template-columns:250px 1fr;gap:24px;" class="product-layout">
+
+    <!-- ── SIDEBAR FILTERS ── -->
+    <aside style="height:fit-content;position:sticky;top:90px;">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-filter" style="color:#7c3aed;"></i> Filters</div>
+        <div class="card-body" style="padding:0;">
+          <form method="GET" action="" id="filterForm">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
+
+            <!-- Categories -->
+            <div style="padding:16px;border-bottom:1px solid #f3f4f6;">
+              <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#374151;margin-bottom:12px;">Category</div>
+              {% for cat in categories %}
+              <a href="{% url 'products:product_list' %}?category={{ cat.slug }}"
+                 style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:13px;transition:all 0.2s;{% if current_category.slug == cat.slug %}background:#ede9fe;color:#7c3aed;font-weight:600;{% else %}color:#374151;{% endif %}">
+                <span>{% if cat.icon %}<i class="{{ cat.icon }}" style="width:16px;"></i>{% endif %} {{ cat.name }}</span>
+                <span style="background:#f3f4f6;padding:2px 7px;border-radius:100px;font-size:11px;">{{ cat.products.count }}</span>
+              </a>
+              {% endfor %}
+            </div>
+
+            <!-- Price Range -->
+            <div style="padding:16px;border-bottom:1px solid #f3f4f6;">
+              <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#374151;margin-bottom:12px;">Price Range</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ min_price }}" style="padding:8px;font-size:13px;">
+                <span style="color:#9ca3af;">—</span>
+                <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ max_price }}" style="padding:8px;font-size:13px;">
+              </div>
+            </div>
+
+            <!-- Rating -->
+            <div style="padding:16px;border-bottom:1px solid #f3f4f6;">
+              <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#374151;margin-bottom:12px;">Min Rating</div>
+              {% for r in "4321" %}
+              <label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;">
+                <input type="radio" name="rating" value="{{ r }}">
+                <span style="color:#f59e0b;">{% for i in "12345" %}{% if forloop.counter <= r|add:"0" %}★{% else %}☆{% endif %}{% endfor %}</span>
+                <span style="font-size:13px;color:#6b7280;">& above</span>
+              </label>
+              {% endfor %}
+            </div>
+
+            <!-- Brands -->
+            {% if brands %}
+            <div style="padding:16px;">
+              <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#374151;margin-bottom:12px;">Brand</div>
+              {% for brand in brands|slice:":8" %}
+              <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:13px;">
+                <input type="radio" name="brand" value="{{ brand }}"> {{ brand }}
+              </label>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="padding:16px;display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary btn-sm" style="flex:1;"><i class="fas fa-filter"></i> Apply</button>
+              <a href="{% url 'products:product_list' %}" class="btn btn-ghost btn-sm" style="flex:1;"><i class="fas fa-times"></i> Clear</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── PRODUCTS ── -->
+    <div>
+      <!-- Sort Bar -->
+      <div style="background:white;border-radius:12px;border:1px solid #e5e7eb;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="font-size:14px;color:#6b7280;">
+          <strong style="color:#1e1b4b;">{{ total_count }}</strong> products found
+          {% if current_category %}in <strong>{{ current_category.name }}</strong>{% endif %}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:13px;font-weight:500;color:#374151;">Sort by:</span>
+          <select onchange="window.location.href=this.value" style="padding:8px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:white;cursor:pointer;">
+            <option value="?sort=newest{% if current_category %}&category={{ current_category.slug }}{% endif %}" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="?sort=popular{% if current_category %}&category={{ current_category.slug }}{% endif %}" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+            <option value="?sort=price_low{% if current_category %}&category={{ current_category.slug }}{% endif %}" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="?sort=price_high{% if current_category %}&category={{ current_category.slug }}{% endif %}" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="?sort=rating{% if current_category %}&category={{ current_category.slug }}{% endif %}" {% if sort_by == 'rating' %}selected{% endif %}>Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      {% if products %}
+      <div class="products-grid">
+        {% for product in products %}{% include 'partials/product_card.html' %}{% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if products.has_other_pages %}
+      <div class="pagination">
+        {% if products.has_previous %}<a href="?page={{ products.previous_page_number }}&sort={{ sort_by }}{% if current_category %}&category={{ current_category.slug }}{% endif %}" class="page-btn"><i class="fas fa-chevron-left"></i></a>{% endif %}
+        {% for num in products.paginator.page_range %}
+        {% if products.number == num %}<span class="page-btn active">{{ num }}</span>
+        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}<a href="?page={{ num }}&sort={{ sort_by }}{% if current_category %}&category={{ current_category.slug }}{% endif %}" class="page-btn">{{ num }}</a>
+        {% endif %}{% endfor %}
+        {% if products.has_next %}<a href="?page={{ products.next_page_number }}&sort={{ sort_by }}{% if current_category %}&category={{ current_category.slug }}{% endif %}" class="page-btn"><i class="fas fa-chevron-right"></i></a>{% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h3>No products found</h3>
+        <p>Try adjusting your filters or browse all products.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">View All Products</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+@media(max-width:768px){.product-layout{grid-template-columns:1fr!important;}aside{position:static!important;}}
+</style>
+{% endblock %}

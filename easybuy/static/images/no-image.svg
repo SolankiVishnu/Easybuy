@@ -1,0 +1,7 @@
+<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" fill="#f3f4f6"/>
+  <rect x="140" y="130" width="120" height="100" rx="8" fill="#d1d5db"/>
+  <circle cx="200" cy="155" r="20" fill="#9ca3af"/>
+  <polygon points="140,230 175,180 210,205 250,165 290,230" fill="#9ca3af"/>
+  <text x="200" y="280" text-anchor="middle" fill="#9ca3af" font-family="Arial" font-size="14">No Image</text>
+</svg>

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist - EasyBuy{% endblock %}
+{% block content %}
+<div class="container section-gap">
+  <h1 style="font-size:24px;font-weight:700;margin-bottom:24px;"><i class="fas fa-heart" style="color:#ec4899;"></i> My Wishlist <span style="font-size:16px;font-weight:400;color:#6b7280;">({{ items|length }} items)</span></h1>
+  {% if not items %}
+  <div class="empty-state">
+    <i class="fas fa-heart"></i>
+    <h3>Your wishlist is empty</h3>
+    <p>Save products you love by clicking the heart icon.</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg"><i class="fas fa-shopping-bag"></i> Explore Products</a>
+  </div>
+  {% else %}
+  <div class="products-grid">
+    {% for item in items %}
+      {% with product=item.product %}
+        {% include 'partials/product_card.html' %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
