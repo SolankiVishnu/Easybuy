@@ -1,0 +1,61 @@
+{% load static %}
+<div class="product-card">
+  <a href="{% url 'products:product_detail' product.slug %}">
+    <div class="product-image-wrapper">
+      {% if product.primary_image %}
+        <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+        <img src="{% static 'images/no-image.png' %}" alt="{{ product.name }}" loading="lazy">
+      {% endif %}
+      {% if product.discount_percentage %}
+        <span class="product-badge">{{ product.discount_percentage }}% OFF</span>
+      {% endif %}
+      {% if product.is_flash_sale %}
+        <span class="product-badge badge-flash" style="top:{% if product.discount_percentage %}38{% else %}10{% endif %}px"><i class="fas fa-bolt"></i> Sale</span>
+      {% endif %}
+      {% if not product.is_in_stock %}
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;"><span style="background:white;color:#ef4444;font-weight:700;padding:6px 14px;border-radius:6px;font-size:13px">Out of Stock</span></div>
+      {% endif %}
+    </div>
+  </a>
+  
+  {% if user.is_authenticated %}
+  <button class="product-wishlist-btn {% if product in user.wishlist.all %}active{% endif %}" 
+          onclick="toggleWishlist({{ product.id }}, this)" title="Add to Wishlist">
+    <i class="{% if product in user.wishlist.all %}fas{% else %}far{% endif %} fa-heart"></i>
+  </button>
+  {% endif %}
+
+  <a href="{% url 'products:product_detail' product.slug %}" class="product-info" style="text-decoration:none;color:inherit;">
+    {% if product.brand %}<div class="product-brand">{{ product.brand }}</div>{% endif %}
+    <div class="product-name">{{ product.name }}</div>
+    {% if product.review_count > 0 %}
+    <div class="product-rating">
+      <span class="stars">
+        {% for i in "12345" %}{% if forloop.counter <= product.avg_rating %}⭐{% else %}☆{% endif %}{% endfor %}
+      </span>
+      <span class="rating-count">({{ product.review_count }})</span>
+    </div>
+    {% endif %}
+    <div class="product-pricing">
+      <span class="price-current">₹{{ product.effective_price|floatformat:0 }}</span>
+      {% if product.discount_price %}
+        <span class="price-original">₹{{ product.price|floatformat:0 }}</span>
+        <span class="price-discount">{{ product.discount_percentage }}% off</span>
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="product-actions">
+    {% if product.is_in_stock %}
+    <button class="btn-add-cart" data-product-id="{{ product.id }}" 
+            onclick="addToCart({{ product.id }}, 1)">
+      <i class="fas fa-cart-plus"></i> Add to Cart
+    </button>
+    {% else %}
+    <button class="btn-add-cart out-of-stock" disabled>
+      <i class="fas fa-times"></i> Out of Stock
+    </button>
+    {% endif %}
+  </div>
+</div>

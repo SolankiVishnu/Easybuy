@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Cart - EasyBuy{% endblock %}
+
+{% block content %}
+<div class="container section-gap">
+  <h1 style="font-size:24px;font-weight:700;margin-bottom:24px;"><i class="fas fa-shopping-cart" style="color:#7c3aed;"></i> My Cart <span style="font-size:16px;color:#6b7280;font-weight:400;">({{ active_items|length }} items)</span></h1>
+
+  {% if not active_items %}
+  <div class="empty-state">
+    <i class="fas fa-shopping-cart"></i>
+    <h3>Your cart is empty</h3>
+    <p>Add items to your cart to get started!</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg"><i class="fas fa-shopping-bag"></i> Start Shopping</a>
+  </div>
+  {% else %}
+
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;" class="cart-layout">
+
+    <!-- ── CART ITEMS ── -->
+    <div>
+      {% for item in active_items %}
+      <div class="card" style="margin-bottom:12px;" id="cart-item-{{ item.id }}">
+        <div style="display:flex;gap:16px;padding:16px;align-items:flex-start;">
+          <a href="{% url 'products:product_detail' item.product.slug %}">
+            <img src="{% if item.product.primary_image %}{{ item.product.primary_image.image.url }}{% else %}{% static 'images/no-image.png' %}{% endif %}"
+                 alt="{{ item.product.name }}"
+                 style="width:100px;height:100px;object-fit:cover;border-radius:10px;background:#f3f4f6;">
+          </a>
+          <div style="flex:1;">
+            {% if item.product.brand %}<div style="font-size:11px;color:#7c3aed;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">{{ item.product.brand }}</div>{% endif %}
+            <a href="{% url 'products:product_detail' item.product.slug %}" style="font-size:15px;font-weight:600;color:#1e1b4b;display:block;margin:4px 0;">{{ item.product.name }}</a>
+            {% if item.variant %}<div style="font-size:12px;color:#6b7280;">{{ item.variant.variant_type }}: {{ item.variant.variant_value }}</div>{% endif %}
+            <div style="display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:0;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+                <button onclick="updateCartItem({{ item.id }}, 'decrease')" style="width:36px;height:36px;background:#f3f4f6;font-size:18px;font-weight:700;color:#374151;">−</button>
+                <span id="qty-{{ item.id }}" style="width:42px;text-align:center;font-weight:600;">{{ item.quantity }}</span>
+                <button onclick="updateCartItem({{ item.id }}, 'increase')" style="width:36px;height:36px;background:#f3f4f6;font-size:18px;font-weight:700;color:#374151;">+</button>
+              </div>
+              <button onclick="updateCartItem({{ item.id }}, 'save_later')" style="background:none;color:#7c3aed;font-size:13px;font-weight:500;padding:0;"><i class="fas fa-bookmark"></i> Save for Later</button>
+              <button onclick="updateCartItem({{ item.id }}, 'remove')" style="background:none;color:#ef4444;font-size:13px;font-weight:500;padding:0;"><i class="fas fa-trash"></i> Remove</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div id="item-total-{{ item.id }}" style="font-size:20px;font-weight:700;color:#1e1b4b;">₹{{ item.total_price|floatformat:0 }}</div>
+            {% if item.product.discount_price %}<div style="font-size:12px;color:#10b981;font-weight:500;">{{ item.product.discount_percentage }}% saved</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Saved For Later -->
+      {% if saved_items %}
+      <div style="margin-top:24px;">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;color:#6b7280;">Saved for Later ({{ saved_items|length }})</h3>
+        {% for item in saved_items %}
+        <div class="card" style="margin-bottom:12px;opacity:0.8;">
+          <div style="display:flex;gap:12px;padding:14px;align-items:center;">
+            <img src="{% if item.product.primary_image %}{{ item.product.primary_image.image.url }}{% else %}{% static 'images/no-image.png' %}{% endif %}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;">
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:600;">{{ item.product.name }}</div>
+              <div style="font-size:16px;font-weight:700;color:#7c3aed;margin-top:4px;">₹{{ item.total_price|floatformat:0 }}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="updateCartItem({{ item.id }}, 'move_to_cart')" class="btn btn-primary btn-sm">Move to Cart</button>
+              <button onclick="updateCartItem({{ item.id }}, 'remove')" class="btn btn-sm" style="background:#fee2e2;color:#ef4444;">Remove</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── ORDER SUMMARY ── -->
+    <div style="position:sticky;top:90px;">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-receipt" style="color:#7c3aed;"></i> Price Details</div>
+        <div class="card-body">
+          <!-- Coupon -->
+          <div style="margin-bottom:20px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Have a coupon?</div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="couponInput" class="form-control" placeholder="Enter coupon code" style="font-size:13px;flex:1;">
+              <button onclick="applyCoupon()" class="btn btn-primary btn-sm">Apply</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed #e5e7eb;padding-top:16px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+              <span style="color:#6b7280;">Subtotal ({{ active_items|length }} items)</span>
+              <span style="font-weight:500;">₹{{ subtotal|floatformat:0 }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+              <span style="color:#6b7280;">Delivery</span>
+              <span style="color:{% if shipping == 0 %}#10b981{% else %}inherit{% endif %};font-weight:500;">{% if shipping == 0 %}FREE{% else %}₹{{ shipping }}{% endif %}</span>
+            </div>
+            {% if discount_amount > 0 %}
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+              <span style="color:#10b981;">Coupon Discount</span>
+              <span style="color:#10b981;font-weight:600;">− ₹{{ discount_amount|floatformat:0 }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div style="border-top:2px solid #e5e7eb;padding-top:14px;margin-top:6px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;">
+            <span>Total Amount</span>
+            <span style="color:#7c3aed;">₹{{ total|floatformat:0 }}</span>
+          </div>
+
+          {% if discount_amount > 0 or shipping == 0 %}
+          <div style="background:#d1fae5;color:#065f46;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:13px;font-weight:600;">
+            <i class="fas fa-check-circle"></i> You save ₹{% if discount_amount > 0 %}{{ discount_amount|floatformat:0 }}{% endif %}{% if shipping == 0 %} + FREE delivery{% endif %}!
+          </div>
+          {% endif %}
+
+          <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-block btn-lg" style="margin-top:20px;">
+            <i class="fas fa-lock"></i> Proceed to Checkout
+          </a>
+          <a href="{% url 'products:product_list' %}" class="btn btn-ghost btn-block" style="margin-top:8px;">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div style="background:white;border-radius:12px;border:1px solid #e5e7eb;padding:16px;margin-top:12px;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#6b7280;">
+          <span><i class="fas fa-shield-alt" style="color:#7c3aed;width:20px;"></i> 100% Secure Checkout</span>
+          <span><i class="fas fa-lock" style="color:#7c3aed;width:20px;"></i> SSL Encrypted Payment</span>
+          <span><i class="fas fa-undo" style="color:#7c3aed;width:20px;"></i> Easy 10-day Returns</span>
+          <span><i class="fas fa-headset" style="color:#7c3aed;width:20px;"></i> 24/7 Customer Support</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+@media(max-width:768px){.cart-layout{grid-template-columns:1fr!important;}}
+</style>
+{% endblock %}

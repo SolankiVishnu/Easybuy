@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}My Orders - EasyBuy{% endblock %}
+{% block content %}
+<div class="container section-gap">
+  <h1 style="font-size:24px;font-weight:700;margin-bottom:24px;"><i class="fas fa-box" style="color:#7c3aed;"></i> My Orders</h1>
+  {% if not orders %}
+  <div class="empty-state"><i class="fas fa-box-open"></i><h3>No orders yet</h3><p>Start shopping to see your orders here.</p><a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg"><i class="fas fa-shopping-bag"></i> Start Shopping</a></div>
+  {% else %}
+  {% for order in orders %}
+  <div class="card" style="margin-bottom:16px;">
+    <div style="padding:16px 20px;border-bottom:1px solid #f3f4f6;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <span style="font-size:13px;color:#6b7280;">Order ID:</span>
+        <span style="font-weight:700;color:#7c3aed;margin-left:6px;">#{{ order.order_id }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:13px;color:#6b7280;">{{ order.created_at|date:"M d, Y" }}</span>
+        <span class="badge badge-{{ order.status_color }}" style="background:{% if order.status == 'delivered' %}#d1fae5{% elif order.status == 'cancelled' %}#fee2e2{% elif order.status == 'shipped' %}#dbeafe{% else %}#fef3c7{% endif %};color:{% if order.status == 'delivered' %}#065f46{% elif order.status == 'cancelled' %}#991b1b{% elif order.status == 'shipped' %}#1e40af{% else %}#92400e{% endif %};">{{ order.get_status_display }}</span>
+      </div>
+    </div>
+    <div style="padding:16px 20px;">
+      <div style="display:flex;gap:10px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
+        {% for item in order.items.all|slice:":4" %}
+        <img src="{{ item.product_image }}" alt="{{ item.product_name }}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;background:#f3f4f6;flex-shrink:0;" onerror="this.src='/static/images/no-image.png'">
+        {% endfor %}
+        {% if order.items.count > 4 %}<div style="width:60px;height:60px;background:#ede9fe;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7c3aed;font-size:14px;flex-shrink:0;">+{{ order.items.count|add:"-4" }}</div>{% endif %}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:13px;color:#6b7280;">{{ order.items.count }} item{% if order.items.count != 1 %}s{% endif %}</div>
+          <div style="font-size:18px;font-weight:700;">₹{{ order.total_amount|floatformat:0 }}</div>
+        </div>
+        <a href="{% url 'orders:order_detail' order.order_id %}" class="btn btn-outline btn-sm">View Details <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <!-- Progress bar for active orders -->
+    {% if order.status not in 'cancelled,returned,refunded' %}
+    <div style="padding:0 20px 16px;">
+      <div style="height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden;">
+        <div style="height:100%;background:linear-gradient(90deg,#7c3aed,#a78bfa);width:{{ order.progress_percent }}%;border-radius:2px;transition:width 0.5s;"></div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Search: "{{ query }}" - EasyBuy{% endblock %}
+{% block content %}
+<div class="container section-gap">
+  {% if query %}
+  <h1 style="font-size:22px;font-weight:700;margin-bottom:20px;">
+    Search results for "<span style="color:#7c3aed;">{{ query }}</span>" — <span style="font-size:16px;font-weight:400;color:#6b7280;">{{ total_count }} results</span>
+  </h1>
+  {% else %}
+  <h1 style="font-size:22px;font-weight:700;margin-bottom:20px;">All Products</h1>
+  {% endif %}
+  {% if products %}
+  <div class="products-grid">
+    {% for product in products %}{% include 'partials/product_card.html' %}{% endfor %}
+  </div>
+  {% if products.has_other_pages %}
+  <div class="pagination">
+    {% if products.has_previous %}<a href="?q={{ query }}&page={{ products.previous_page_number }}" class="page-btn"><i class="fas fa-chevron-left"></i></a>{% endif %}
+    {% for num in products.paginator.page_range %}
+    {% if products.number == num %}<span class="page-btn active">{{ num }}</span>
+    {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}<a href="?q={{ query }}&page={{ num }}" class="page-btn">{{ num }}</a>{% endif %}
+    {% endfor %}
+    {% if products.has_next %}<a href="?q={{ query }}&page={{ products.next_page_number }}" class="page-btn"><i class="fas fa-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state"><i class="fas fa-search"></i><h3>No results found</h3><p>Try different keywords or browse our categories.</p><a href="{% url 'products:product_list' %}" class="btn btn-primary"><i class="fas fa-shopping-bag"></i> Browse All Products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

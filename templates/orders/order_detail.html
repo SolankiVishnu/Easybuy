@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.order_id }} - EasyBuy{% endblock %}
+{% block content %}
+<div class="container section-gap">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <a href="{% url 'orders:order_list' %}" style="color:#7c3aed;font-size:14px;"><i class="fas fa-arrow-left"></i> My Orders</a>
+      <h1 style="font-size:22px;font-weight:700;margin-top:6px;"><i class="fas fa-box" style="color:#7c3aed;"></i> Order #{{ order.order_id }}</h1>
+      <span style="font-size:13px;color:#6b7280;">Placed on {{ order.created_at|date:"M d, Y" }}</span>
+    </div>
+    {% if order.status == 'pending' or order.status == 'confirmed' %}
+    <a href="{% url 'orders:cancel_order' order.order_id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this order?')"><i class="fas fa-times"></i> Cancel Order</a>
+    {% endif %}
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;" class="order-detail-grid">
+    <div>
+      <!-- Status Progress -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><i class="fas fa-truck" style="color:#7c3aed;"></i> Order Status:
+          <span class="badge" style="margin-left:8px;background:{% if order.status == 'delivered' %}#d1fae5{% elif order.status == 'cancelled' %}#fee2e2{% elif order.status == 'shipped' %}#dbeafe{% else %}#fef3c7{% endif %};color:{% if order.status == 'delivered' %}#065f46{% elif order.status == 'cancelled' %}#991b1b{% elif order.status == 'shipped' %}#1e40af{% else %}#92400e{% endif %};">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+        <div class="card-body">
+          {% if order.status != 'cancelled' and order.status != 'returned' %}
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;padding:0 20px;">
+            <div style="position:absolute;top:17px;left:20px;right:20px;height:3px;background:#e5e7eb;z-index:0;">
+              <div style="height:100%;background:#7c3aed;width:{{ order.progress_percent }}%;transition:width 1s ease;"></div>
+            </div>
+            {% for label in "Order Placed,Confirmed,Processing,Shipped,Delivered"|split:"," %}
+            <div style="text-align:center;z-index:1;flex:1;">
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if forloop.counter <= 1 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if forloop.counter <= 1 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:{% if forloop.counter <= 1 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">{{ label }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% if order.estimated_delivery %}
+          <div style="margin-top:16px;background:#ede9fe;border-radius:8px;padding:10px 14px;font-size:13px;color:#5b21b6;font-weight:500;">
+            <i class="fas fa-calendar-check"></i> Estimated Delivery: {{ order.estimated_delivery|date:"M d, Y" }}
+          </div>
+          {% endif %}
+          {% else %}
+          <div style="text-align:center;padding:20px;color:#ef4444;font-size:15px;font-weight:600;">
+            <i class="fas fa-times-circle" style="font-size:32px;display:block;margin-bottom:8px;"></i> This order has been {{ order.get_status_display|lower }}.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="card">
+        <div class="card-header"><i class="fas fa-shopping-bag" style="color:#7c3aed;"></i> Items Ordered ({{ order.items.count }})</div>
+        {% for item in order.items.all %}
+        <div style="display:flex;gap:16px;padding:16px;border-bottom:1px solid #f3f4f6;align-items:center;">
+          <img src="{{ item.product_image }}" alt="{{ item.product_name }}"
+               style="width:72px;height:72px;object-fit:cover;border-radius:10px;background:#f3f4f6;flex-shrink:0;"
+               onerror="this.style.background='#ede9fe'">
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;line-height:1.4;">{{ item.product_name }}</div>
+            {% if item.variant %}<div style="font-size:12px;color:#6b7280;margin-top:2px;">{{ item.variant }}</div>{% endif %}
+            <div style="font-size:13px;color:#6b7280;margin-top:4px;">Qty: {{ item.quantity }} &times; Rs. {{ item.unit_price|floatformat:0 }}</div>
+          </div>
+          <div style="font-size:17px;font-weight:700;color:#1e1b4b;">Rs. {{ item.total_price|floatformat:0 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div>
+      <!-- Price Breakdown -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header"><i class="fas fa-receipt" style="color:#7c3aed;"></i> Price Breakdown</div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+            <span style="color:#6b7280;">Subtotal</span><span>Rs. {{ order.subtotal|floatformat:0 }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+            <span style="color:#6b7280;">Delivery</span>
+            <span style="{% if order.shipping_charge == 0 %}color:#10b981;{% endif %}font-weight:500;">
+              {% if order.shipping_charge == 0 %}FREE{% else %}Rs. {{ order.shipping_charge|floatformat:0 }}{% endif %}
+            </span>
+          </div>
+          {% if order.discount_amount > 0 %}
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;">
+            <span style="color:#10b981;">Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span>
+            <span style="color:#10b981;font-weight:600;">- Rs. {{ order.discount_amount|floatformat:0 }}</span>
+          </div>
+          {% endif %}
+          <div style="border-top:2px solid #e5e7eb;padding-top:12px;margin-top:4px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;">
+            <span>Total Paid</span><span style="color:#7c3aed;">Rs. {{ order.total_amount|floatformat:0 }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Address -->
+      {% if order.shipping_address %}
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header"><i class="fas fa-map-marker-alt" style="color:#7c3aed;"></i> Delivery Address</div>
+        <div class="card-body" style="font-size:14px;line-height:1.8;color:#374151;">
+          <strong>{{ order.shipping_address.full_name }}</strong><br>
+          {{ order.shipping_address.address_line1 }}
+          {% if order.shipping_address.address_line2 %}, {{ order.shipping_address.address_line2 }}{% endif %}<br>
+          {{ order.shipping_address.city }}, {{ order.shipping_address.state }} — {{ order.shipping_address.pincode }}<br>
+          <i class="fas fa-phone" style="color:#7c3aed;"></i> {{ order.shipping_address.phone }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Payment Info -->
+      <div class="card">
+        <div class="card-header"><i class="fas fa-credit-card" style="color:#7c3aed;"></i> Payment Info</div>
+        <div class="card-body" style="font-size:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span style="color:#6b7280;">Method</span>
+            <span style="font-weight:600;">{{ order.payment.get_method_display }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:#6b7280;">Status</span>
+            <span class="badge" style="background:{% if order.payment.status == 'completed' %}#d1fae5{% elif order.payment.status == 'failed' %}#fee2e2{% else %}#fef3c7{% endif %};color:{% if order.payment.status == 'completed' %}#065f46{% elif order.payment.status == 'failed' %}#991b1b{% else %}#92400e{% endif %};">
+              {{ order.payment.get_status_display }}
+            </span>
+          </div>
+          {% if order.payment.payment_id %}
+          <div style="margin-top:10px;font-size:12px;color:#9ca3af;">Txn: {{ order.payment.payment_id }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media(max-width:768px) { .order-detail-grid { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}
