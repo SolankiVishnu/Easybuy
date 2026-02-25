@@ -18,3 +18,11 @@ urlpatterns = [
 admin.site.site_header = "EasyBuy Admin Panel"
 admin.site.site_title = "EasyBuy"
 admin.site.index_title = "Welcome to EasyBuy Admin"
+
+
+# from django.conf import settings
+# from django.conf.urls.static import static
+
+# urlpatterns = [
+#     # your urls
+# ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

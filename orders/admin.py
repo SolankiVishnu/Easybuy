@@ -23,3 +23,20 @@ class AddressAdmin(admin.ModelAdmin):
 class PaymentAdmin(admin.ModelAdmin):
     list_display = ('order', 'method', 'amount', 'status', 'created_at')
     list_filter = ('status', 'method')
+
+
+# from django.contrib import admin
+# from .models import Payment
+# from django.utils.html import format_html
+
+# class PaymentAdmin(admin.ModelAdmin):
+#     list_display = ('order', 'method', 'amount', 'status', 'created_at', 'show_qr')
+
+#     def show_qr(self, obj):
+#         if obj.qr_code:
+#             return format_html('<img src="{}" width="50" height="50" />', obj.qr_code.url)
+#         return "No QR"
+    
+#     show_qr.short_description = 'QR Code'
+
+# admin.site.register(Payment, PaymentAdmin)

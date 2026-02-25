@@ -119,3 +119,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 
 # Pagination
 PRODUCTS_PER_PAGE = 12
+
+
+# MEDIA_URL = '/media/'
+# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
