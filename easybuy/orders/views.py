@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
 from datetime import timedelta
@@ -50,7 +51,8 @@ def checkout(request):
         'discount_amount': discount_amount,
         'coupon': coupon,
         'total': total,
-        'razorpay_key': 'rzp_test_your_key_id',
+        'razorpay_key': settings.RAZORPAY_KEY_ID,
+        'upi_id': settings.UPI_ID,
     }
     return render(request, 'orders/checkout.html', context)
 
@@ -141,7 +143,9 @@ def place_order(request):
     if coupon_code:
         del request.session['coupon_code']
 
-    return redirect('orders:order_confirm', order_id=order.order_id)
+    if payment_method == 'cod':
+        return redirect('orders:order_confirm', order_id=order.order_id)
+    return redirect('payments:initiate', order_id=order.order_id)
 
 
 @login_required
