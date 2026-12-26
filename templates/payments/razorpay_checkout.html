@@ -1,49 +1,487 @@
 {% extends 'base.html' %}
 {% block title %}Complete Payment - EasyBuy{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pay-shell {
+    min-height: 82vh;
+    background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.10), transparent 45%),
+                #f8f7ff;
+    padding: 40px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pay-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 24px 70px rgba(30, 27, 75, 0.14);
+    max-width: 880px;
+    width: 100%;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    border: 1px solid rgba(124, 58, 237, 0.12);
+  }
+  .pay-sidebar {
+    background: linear-gradient(155deg, #1e1b4b 0%, #5b21b6 55%, #7c3aed 100%);
+    color: #ffffff;
+    padding: 32px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pay-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 24px;
+  }
+  .pay-brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f59e0b;
+  }
+  .pay-amount-box {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .pay-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 22px;
+    background: #f3f4f6;
+    padding: 6px;
+    border-radius: 14px;
+  }
+  .pay-tab {
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .pay-tab.active {
+    background: #ffffff;
+    color: #7c3aed;
+    box-shadow: 0 2px 10px rgba(124, 58, 237, 0.14);
+  }
+  .pay-panel { display: none; }
+  .pay-panel.active { display: block; animation: fadeUp 0.25s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .qr-wrapper {
+    background: linear-gradient(135deg, #f8f7ff, #ede9fe);
+    border: 2px dashed #a78bfa;
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+  }
+  .qr-box {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+    min-width: 210px;
+    min-height: 210px;
+  }
+  .upi-apps {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .upi-pill {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+  }
+  .bank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .bank-option {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .bank-option.selected, .bank-option:hover {
+    border-color: #7c3aed;
+    background: #f8f7ff;
+    color: #5b21b6;
+  }
+  @media (max-width: 768px) {
+    .pay-card { grid-template-columns: 1fr; }
+    .pay-tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;background:#f8f7ff;padding:40px 20px;">
-  <div style="background:white;border-radius:20px;box-shadow:0 20px 60px rgba(124,58,237,0.15);max-width:480px;width:100%;overflow:hidden;">
-    <div style="background:linear-gradient(135deg,#5b21b6,#7c3aed);padding:32px;text-align:center;color:white;">
-      <i class="fas fa-credit-card" style="font-size:40px;display:block;margin-bottom:12px;"></i>
-      <h2 style="font-size:22px;font-weight:700;">Complete Payment</h2>
-      <p style="opacity:0.85;margin-top:6px;">Order #{{ order.order_id }}</p>
-    </div>
-    <div style="padding:32px;">
-      <div style="background:#f8f7ff;border-radius:12px;padding:20px;margin-bottom:24px;text-align:center;">
-        <div style="font-size:13px;color:#6b7280;margin-bottom:4px;">Order Total</div>
-        <div style="font-size:32px;font-weight:800;color:#7c3aed;">Rs. {{ amount_inr }}</div>
-        <div style="font-size:12px;color:#9ca3af;margin-top:4px;">Secured by Razorpay | SSL Encrypted</div>
+<div class="pay-shell">
+  <div class="pay-card">
+    <!-- Left Summary Sidebar -->
+    <div class="pay-sidebar">
+      <div>
+        <div class="pay-brand">
+          <div class="pay-brand-badge"><i class="fas fa-shopping-bag"></i></div>
+          <span>EasyBuy Pay</span>
+        </div>
+
+        <div class="pay-amount-box">
+          <div style="font-size:12px;opacity:0.8;text-transform:uppercase;letter-spacing:0.6px;">Payable Amount</div>
+          <div style="font-size:34px;font-weight:800;margin:4px 0;">₹{{ amount_inr|floatformat:2 }}</div>
+          <div style="font-size:12px;opacity:0.85;">Order #{{ order.order_id }} &bull; {{ order.items.count }} item(s)</div>
+        </div>
+
+        <div style="margin-top:24px;font-size:13px;line-height:1.8;opacity:0.9;">
+          <div><i class="fas fa-user" style="width:18px;color:#f59e0b;"></i> {{ user.get_full_name|default:user.username }}</div>
+          {% if order.shipping_address %}
+          <div><i class="fas fa-phone" style="width:18px;color:#f59e0b;"></i> {{ order.shipping_address.phone }}</div>
+          <div><i class="fas fa-map-marker-alt" style="width:18px;color:#f59e0b;"></i> {{ order.shipping_address.city }}, {{ order.shipping_address.state }}</div>
+          {% endif %}
+        </div>
       </div>
-      <button id="payBtn" onclick="initiatePayment()" class="btn btn-primary btn-block btn-lg">
-        <i class="fas fa-lock"></i> Pay Rs. {{ amount_inr }} via Razorpay
-      </button>
-      <div style="text-align:center;margin-top:16px;font-size:13px;color:#9ca3af;">
-        <i class="fas fa-shield-alt" style="color:#7c3aed;"></i> 100% Secure Payment
+
+      <div style="border-top:1px solid rgba(255,255,255,0.18);padding-top:16px;margin-top:24px;font-size:12px;opacity:0.85;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <i class="fas fa-shield-alt" style="color:#10b981;"></i> 256-bit SSL Encrypted Gateway
+        </div>
+        <div>Instant verification &amp; zero hidden charges</div>
+      </div>
+    </div>
+
+    <!-- Right Interactive Payment Methods -->
+    <div style="padding:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:20px;font-weight:700;color:#1e1b4b;">Choose Payment Option</h2>
+        <span style="background:#ede9fe;color:#7c3aed;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;">
+          <i class="fas fa-clock"></i> QR expires in <span id="qrTimer">05:00</span>
+        </span>
+      </div>
+
+      <div class="pay-tabs">
+        <button type="button" class="pay-tab {% if payment.method == 'upi' or payment.method == 'razorpay' %}active{% endif %}" onclick="switchTab('upi', this)">
+          <i class="fas fa-qrcode"></i> UPI / QR
+        </button>
+        <button type="button" class="pay-tab" onclick="switchTab('card', this)">
+          <i class="fas fa-credit-card"></i> Card
+        </button>
+        <button type="button" class="pay-tab {% if payment.method == 'netbanking' %}active{% endif %}" onclick="switchTab('netbanking', this)">
+          <i class="fas fa-university"></i> NetBanking
+        </button>
+        <button type="button" class="pay-tab {% if payment.method == 'wallet' %}active{% endif %}" onclick="switchTab('wallet', this)">
+          <i class="fas fa-wallet"></i> Wallets
+        </button>
+      </div>
+
+      <!-- TAB 1: UPI & QR CODE -->
+      <div id="panel-upi" class="pay-panel {% if payment.method == 'upi' or payment.method == 'razorpay' %}active{% endif %}">
+        <div class="qr-wrapper">
+          <div style="font-weight:700;color:#1e1b4b;font-size:15px;margin-bottom:10px;">
+            Scan QR with any UPI App
+          </div>
+          <div class="qr-box" id="qrContainer">
+            <div id="qrcode"></div>
+          </div>
+
+          <div class="upi-apps">
+            <span class="upi-pill"><i class="fab fa-google-pay" style="color:#2563eb;"></i> GPay</span>
+            <span class="upi-pill"><i class="fas fa-mobile-alt" style="color:#5b21b6;"></i> PhonePe</span>
+            <span class="upi-pill"><i class="fas fa-wallet" style="color:#0284c7;"></i> Paytm</span>
+            <span class="upi-pill"><i class="fas fa-university" style="color:#ea580c;"></i> BHIM</span>
+          </div>
+
+          <div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:13px;color:#4b5563;">UPI ID: <strong id="merchantUpi">{{ upi_id }}</strong></span>
+            <button type="button" onclick="copyUpi()" class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:12px;">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+            <a href="{{ upi_uri }}" class="btn btn-sm btn-primary" style="padding:4px 12px;font-size:12px;">
+              <i class="fas fa-external-link-alt"></i> Open UPI App
+            </a>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
+            Enter 12-digit UPI Transaction / UTR ID (optional for demo)
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="utrInput" class="form-control" placeholder="e.g. 412345678901" style="flex:1;min-width:200px;">
+            <button type="button" id="upiPayBtn" onclick="completePayment('upi')" class="btn btn-primary">
+              <i class="fas fa-check-circle"></i> Verify &amp; Complete Payment
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CARD -->
+      <div id="panel-card" class="pay-panel">
+        <div style="background:#f8f7ff;border-radius:14px;padding:18px;border:1px solid #e5e7eb;">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label">Card Number</label>
+            <input type="text" id="cardNumber" class="form-control" maxlength="19" placeholder="4532 •••• •••• 8891" oninput="formatCard(this)">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div>
+              <label class="form-label">Expiry (MM/YY)</label>
+              <input type="text" id="cardExpiry" class="form-control" maxlength="5" placeholder="12/28">
+            </div>
+            <div>
+              <label class="form-label">CVV</label>
+              <input type="password" id="cardCvv" class="form-control" maxlength="4" placeholder="•••">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Name on Card</label>
+            <input type="text" id="cardName" class="form-control" value="{{ user.get_full_name|default:user.username }}">
+          </div>
+          {% if use_real_razorpay %}
+          <button type="button" onclick="openRazorpayCheckout()" class="btn btn-primary btn-block btn-lg">
+            <i class="fas fa-lock"></i> Pay ₹{{ amount_inr|floatformat:0 }} with Razorpay
+          </button>
+          {% else %}
+          <button type="button" onclick="completePayment('razorpay')" class="btn btn-primary btn-block btn-lg">
+            <i class="fas fa-lock"></i> Pay ₹{{ amount_inr|floatformat:0 }} Securely
+          </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- TAB 3: NET BANKING -->
+      <div id="panel-netbanking" class="pay-panel">
+        <div class="bank-grid">
+          <div class="bank-option selected" onclick="selectOption(this, 'selectedBank', 'HDFC Bank')"><i class="fas fa-university"></i> HDFC Bank</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedBank', 'SBI')"><i class="fas fa-university"></i> State Bank of India</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedBank', 'ICICI Bank')"><i class="fas fa-university"></i> ICICI Bank</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedBank', 'Axis Bank')"><i class="fas fa-university"></i> Axis Bank</div>
+        </div>
+        <input type="hidden" id="selectedBank" value="HDFC Bank">
+        <button type="button" onclick="completePayment('netbanking')" class="btn btn-primary btn-block btn-lg">
+          <i class="fas fa-arrow-right"></i> Proceed to NetBanking (₹{{ amount_inr|floatformat:0 }})
+        </button>
+      </div>
+
+      <!-- TAB 4: WALLETS -->
+      <div id="panel-wallet" class="pay-panel">
+        <div class="bank-grid">
+          <div class="bank-option selected" onclick="selectOption(this, 'selectedWallet', 'Paytm Wallet')"><i class="fas fa-wallet"></i> Paytm Wallet</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedWallet', 'PhonePe Wallet')"><i class="fas fa-mobile-alt"></i> PhonePe</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedWallet', 'Amazon Pay')"><i class="fab fa-amazon-pay"></i> Amazon Pay</div>
+          <div class="bank-option" onclick="selectOption(this, 'selectedWallet', 'Mobikwik')"><i class="fas fa-bolt"></i> Mobikwik</div>
+        </div>
+        <input type="hidden" id="selectedWallet" value="Paytm Wallet">
+        <button type="button" onclick="completePayment('wallet')" class="btn btn-primary btn-block btn-lg">
+          <i class="fas fa-bolt"></i> Pay ₹{{ amount_inr|floatformat:0 }} via Wallet
+        </button>
+      </div>
+
+      <!-- Footer Actions -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:1px solid #f3f4f6;font-size:13px;">
+        <a href="{% url 'orders:order_detail' order.order_id %}" style="color:#6b7280;">
+          <i class="fas fa-arrow-left"></i> Back to Order
+        </a>
+        <button type="button" onclick="failPayment()" style="background:none;color:#ef4444;font-weight:600;">
+          <i class="fas fa-times-circle"></i> Cancel Payment
+        </button>
       </div>
     </div>
   </div>
 </div>
 {% endblock %}
+
 {% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+{% if use_real_razorpay %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
 <script>
-function initiatePayment() {
-  const btn = document.getElementById('payBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-  setTimeout(() => {
-    const formData = new FormData();
-    formData.append('razorpay_payment_id', 'pay_mock_' + Date.now());
-    formData.append('razorpay_order_id', '{{ razorpay_order_id }}');
-    formData.append('order_id', '{{ order.order_id }}');
-    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-    fetch('/payments/callback/', { method: 'POST', body: formData })
-      .then(r => r.json())
-      .then(data => {
-        if (data.success) {
-          window.location.href = data.redirect;
-        }
-      });
-  }, 2000);
+const upiUri = "{{ upi_uri|escapejs }}";
+
+function renderQr() {
+  const el = document.getElementById('qrcode');
+  el.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(el, {
+      text: upiUri,
+      width: 190,
+      height: 190,
+      colorDark: '#1e1b4b',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    const img = document.createElement('img');
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=' + encodeURIComponent(upiUri);
+    img.alt = 'UPI QR Code';
+    img.width = 190;
+    img.height = 190;
+    el.appendChild(img);
+  }
 }
+renderQr();
+
+// Countdown timer for QR validity
+let secondsLeft = 300;
+const timerEl = document.getElementById('qrTimer');
+setInterval(() => {
+  if (secondsLeft <= 0) return;
+  secondsLeft--;
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  if (timerEl) timerEl.textContent = `${m}:${s}`;
+}, 1000);
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function selectOption(el, inputId, val) {
+  el.parentElement.querySelectorAll('.bank-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById(inputId).value = val;
+}
+
+function formatCard(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 16);
+  input.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function copyUpi() {
+  navigator.clipboard.writeText('{{ upi_id|escapejs }}');
+  if (typeof showToast === 'function') showToast('UPI ID copied!', 'success');
+}
+
+async function completePayment(method) {
+  const utr = document.getElementById('utrInput')?.value.trim();
+  const paymentId = utr ? `UTR_${utr}` : `pay_${method}_${Date.now()}`;
+  const btn = document.getElementById('upiPayBtn');
+  if (btn && method === 'upi') {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+  }
+
+  try {
+    const res = await fetch('/payments/callback/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({
+        order_id: '{{ order.order_id }}',
+        razorpay_order_id: '{{ razorpay_order_id }}',
+        razorpay_payment_id: paymentId,
+        payment_method: method,
+        action: 'complete'
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = data.redirect;
+    } else {
+      alert(data.error || 'Payment verification failed');
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Complete Payment'; }
+    }
+  } catch (e) {
+    alert('Network error while verifying payment.');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Complete Payment'; }
+  }
+}
+
+async function failPayment() {
+  const res = await fetch('/payments/callback/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: JSON.stringify({
+      order_id: '{{ order.order_id }}',
+      action: 'fail'
+    })
+  });
+  const data = await res.json();
+  if (data.redirect) window.location.href = data.redirect;
+}
+
+{% if use_real_razorpay %}
+function openRazorpayCheckout() {
+  const rzp = new Razorpay({
+    key: '{{ razorpay_key }}',
+    amount: {{ amount_paise }},
+    currency: 'INR',
+    name: 'EasyBuy',
+    description: 'Order #{{ order.order_id }}',
+    order_id: '{{ razorpay_order_id }}',
+    handler: async function (response) {
+      const res = await fetch('/payments/callback/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          order_id: '{{ order.order_id }}',
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_signature: response.razorpay_signature,
+          payment_method: 'razorpay',
+          action: 'complete'
+        })
+      });
+      const data = await res.json();
+      if (data.success) window.location.href = data.redirect;
+    },
+    prefill: {
+      name: '{{ user.get_full_name|default:user.username|escapejs }}',
+      email: '{{ user.email|escapejs }}'
+    },
+    theme: { color: '#7c3aed' }
+  });
+  rzp.open();
+}
+{% endif %}
 </script>
 {% endblock %}

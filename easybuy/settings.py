@@ -8,11 +8,17 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'easybuy-secret-key-change-in-production-xyz123!@#'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'easybuy-secret-key-change-in-production-xyz123!@#')
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -39,6 +45,13 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+try:
+    import whitenoise  # noqa: F401
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+except ImportError:
+    pass
 
 ROOT_URLCONF = 'easybuy.urls'
 
@@ -104,9 +117,11 @@ EMAIL_HOST_USER = 'easybuy@example.com'
 EMAIL_HOST_PASSWORD = 'your-email-password'
 DEFAULT_FROM_EMAIL = 'EasyBuy <easybuy@example.com>'
 
-# Razorpay Mock Config
-RAZORPAY_KEY_ID = 'rzp_test_your_key_id'
-RAZORPAY_KEY_SECRET = 'your_razorpay_secret'
+# Razorpay & UPI Config
+RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', 'rzp_test_your_key_id')
+RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', 'your_razorpay_secret')
+UPI_ID = os.environ.get('UPI_ID', 'easybuy@okicici')
+UPI_MERCHANT_NAME = os.environ.get('UPI_MERCHANT_NAME', 'EasyBuy Store')
 
 # Session
 SESSION_COOKIE_AGE = 86400 * 30  # 30 days

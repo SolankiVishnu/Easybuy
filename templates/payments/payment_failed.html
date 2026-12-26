@@ -1,13 +1,16 @@
 {% extends 'base.html' %}
+{% block title %}Payment Failed - EasyBuy{% endblock %}
 {% block content %}
-<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding:40px;">
-  <div style="text-align:center;">
-    <div style="width:80px;height:80px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;color:#ef4444;"><i class="fas fa-times"></i></div>
-    <h2 style="font-size:26px;font-weight:700;margin-bottom:8px;">Payment Failed</h2>
-    <p style="color:#6b7280;margin-bottom:24px;">No money was deducted. Please try again.</p>
+<div style="min-height:75vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#fef2f2,#f8f7ff);">
+  <div style="background:white;border-radius:24px;box-shadow:0 20px 60px rgba(239,68,68,0.12);max-width:460px;width:100%;padding:40px 32px;text-align:center;">
+    <div style="width:84px;height:84px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:38px;color:white;box-shadow:0 10px 24px rgba(239,68,68,0.28);">
+      <i class="fas fa-times"></i>
+    </div>
+    <h2 style="font-size:26px;font-weight:800;color:#1e1b4b;margin-bottom:8px;">Payment Cancelled or Failed</h2>
+    <p style="color:#6b7280;margin-bottom:24px;">No money was deducted for Order <strong>#{{ order.order_id }}</strong>. You can retry with UPI QR, Card, or NetBanking.</p>
     <div style="display:flex;gap:12px;justify-content:center;">
-      <a href="{% url 'payments:initiate' order.order_id %}" class="btn btn-primary">Retry Payment</a>
-      <a href="{% url 'orders:order_list' %}" class="btn btn-outline">My Orders</a>
+      <a href="{% url 'payments:initiate' order.order_id %}" class="btn btn-primary" style="flex:1;"><i class="fas fa-redo"></i> Retry Payment</a>
+      <a href="{% url 'orders:order_list' %}" class="btn btn-outline" style="flex:1;"><i class="fas fa-box"></i> My Orders</a>
     </div>
   </div>
 </div>

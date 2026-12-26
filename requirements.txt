@@ -1,0 +1,7 @@
+Django>=5.0,<7.0
+Pillow>=11.0
+gunicorn>=23.0
+whitenoise>=6.8
+requests>=2.32
+dj-database-url>=2.3
+psycopg2-binary>=2.9

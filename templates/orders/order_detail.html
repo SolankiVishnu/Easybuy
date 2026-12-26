@@ -28,14 +28,36 @@
             <div style="position:absolute;top:17px;left:20px;right:20px;height:3px;background:#e5e7eb;z-index:0;">
               <div style="height:100%;background:#7c3aed;width:{{ order.progress_percent }}%;transition:width 1s ease;"></div>
             </div>
-            {% for label in "Order Placed,Confirmed,Processing,Shipped,Delivered"|split:"," %}
             <div style="text-align:center;z-index:1;flex:1;">
-              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if forloop.counter <= 1 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if forloop.counter <= 1 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
-                <i class="fas fa-check" style="color:{% if forloop.counter <= 1 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid #7c3aed;background:#7c3aed;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:white;font-size:12px;"></i>
               </div>
-              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">{{ label }}</div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">Order Placed</div>
             </div>
-            {% endfor %}
+            <div style="text-align:center;z-index:1;flex:1;">
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if order.progress_percent >= 33 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if order.progress_percent >= 33 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:{% if order.progress_percent >= 33 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">Confirmed</div>
+            </div>
+            <div style="text-align:center;z-index:1;flex:1;">
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if order.progress_percent >= 50 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if order.progress_percent >= 50 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:{% if order.progress_percent >= 50 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">Processing</div>
+            </div>
+            <div style="text-align:center;z-index:1;flex:1;">
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if order.progress_percent >= 66 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if order.progress_percent >= 66 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:{% if order.progress_percent >= 66 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">Shipped</div>
+            </div>
+            <div style="text-align:center;z-index:1;flex:1;">
+              <div style="width:36px;height:36px;border-radius:50%;border:3px solid {% if order.progress_percent >= 100 %}#7c3aed{% else %}#e5e7eb{% endif %};background:{% if order.progress_percent >= 100 %}#7c3aed{% else %}white{% endif %};display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
+                <i class="fas fa-check" style="color:{% if order.progress_percent >= 100 %}white{% else %}#d1d5db{% endif %};font-size:12px;"></i>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#374151;white-space:nowrap;">Delivered</div>
+            </div>
           </div>
           {% if order.estimated_delivery %}
           <div style="margin-top:16px;background:#ede9fe;border-radius:8px;padding:10px 14px;font-size:13px;color:#5b21b6;font-weight:500;">
@@ -126,6 +148,11 @@
           </div>
           {% if order.payment.payment_id %}
           <div style="margin-top:10px;font-size:12px;color:#9ca3af;">Txn: {{ order.payment.payment_id }}</div>
+          {% endif %}
+          {% if order.status == 'pending' and order.payment.status != 'completed' and order.payment.method != 'cod' %}
+          <a href="{% url 'payments:initiate' order.order_id %}" class="btn btn-primary btn-block" style="margin-top:14px;">
+            <i class="fas fa-qrcode"></i> Complete Payment / Pay via QR
+          </a>
           {% endif %}
         </div>
       </div>
